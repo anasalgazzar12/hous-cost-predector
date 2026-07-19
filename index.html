@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حساب أسعار المنازل ذكاء اصطناعي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 750px;
+            padding: 35px;
+        }
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+        .description {
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 650px) {
+            .grid-inputs { grid-template-columns: 1fr; }
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+            font-size: 14px;
+        }
+        input {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            background-color: #f9fafb;
+            transition: all 0.2s;
+        }
+        input:focus {
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .submit-btn {
+            grid-column: span 2;
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        @media (max-width: 650px) {
+            .submit-btn { grid-column: span 1; }
+        }
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+        .output-panel {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            font-size: 16px;
+        }
+        .status-loading {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+        .status-success {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+        .status-error {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🏡 التنبؤ الذكي بأسعار العقارات</h1>
+    <p class="description">مشروع التدريب الميداني - معالجة البيانات الفورية عبر FastAPI و XGBoost</p>
+    
+    <form id="houseForm" class="grid-inputs">
+        <div class="field-group">
+            <label>متوسط دخل الحي (بالآلاف):</label>
+            <input type="number" id="MedInc" step="0.01" value="3.87" required>
+        </div>
+        <div class="field-group">
+            <label>العمر المتوسط للمنازل:</label>
+            <input type="number" id="HouseAge" value="28" required>
+        </div>
+        <div class="field-group">
+            <label>متوسط عدد الغرف الكلي:</label>
+            <input type="number" id="AveRooms" step="0.01" value="5.4" required>
+        </div>
+        <div class="field-group">
+            <label>متوسط غرف النوم:</label>
+            <input type="number" id="AveBedrms" step="0.01" value="1.1" required>
+        </div>
+        <div class="field-group">
+            <label>عدد السكان في المنطقة:</label>
+            <input type="number" id="Population" value="1425" required>
+        </div>
+        <div class="field-group">
+            <label>متوسط أفراد الأسرة للمنزل:</label>
+            <input type="number" id="AveOccup" step="0.01" value="3.0" required>
+        </div>
+        <div class="field-group">
+            <label>خط العرض الجغرافي (Latitude):</label>
+            <input type="number" id="Latitude" step="0.0001" value="35.63" required>
+        </div>
+        <div class="field-group">
+            <label>خط الطول الجغرافي (Longitude):</label>
+            <input type="number" id="Longitude" step="0.0001" value="-119.57" required>
+        </div>
+        
+        <button type="submit" class="submit-btn">طلب تسعير العقار الآن 💰</button>
+    </form>
+
+    <div id="outputPanel" class="output-panel"></div>
+</div>
+
+<script>
+    document.getElementById('houseForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        
+        const output = document.getElementById('outputPanel');
+        output.style.display = 'block';
+        output.className = 'output-panel status-loading';
+        output.innerText = 'جاري إرسال البيانات وحساب التقدير عبر السيرفر...';
+
+        // تجميع البيانات من المدخلات
+        const payload = {
+            MedInc: parseFloat(document.getElementById('MedInc').value),
+            HouseAge: parseFloat(document.getElementById('HouseAge').value),
+            AveRooms: parseFloat(document.getElementById('AveRooms').value),
+            AveBedrms: parseFloat(document.getElementById('AveBedrms').value),
+            Population: parseFloat(document.getElementById('Population').value),
+            AveOccup: parseFloat(document.getElementById('AveOccup').value),
+            Latitude: parseFloat(document.getElementById('Latitude').value),
+            Longitude: parseFloat(document.getElementById('Longitude').value)
+        };
+
+        try {
+            // الاتصال بنقطة النهاية في FastAPI
+            const response = await fetch('http://127.0.0.1:8000/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || 'فشل تشغيل الموديل');
+            }
+
+            const data = await response.json();
+            
+            // تنسيق السعر النهائي بشكل عملات مالية كمثال: $250,000.00
+            const formattedPrice = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(data.predicted_price);
+            
+            output.className = 'output-panel status-success';
+            output.innerHTML = `<strong>السعر المقدر المتوقع من النموذج هو:</strong><br><span style="font-size: 24px; font-weight: 700; color: #047857; display:block; margin-top:8px;">${formattedPrice}</span>`;
+
+        } catch (err) {
+            output.className = 'output-panel status-error';
+            output.innerText = 'خطأ: ' + err.message + '. تأكد من تشغيل السيرفر ووجود ملف house_model.pkl في نفس المسار.';
+        }
+    });
+</script>
+</body>
+</html>
