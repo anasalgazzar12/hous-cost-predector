@@ -3,477 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام التنبؤ بمخاطر مرض السكري</title>
+    <title>حساب أسعار المنازل ذكاء اصطناعي</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
         }
-
         body {
-            background-color: #f5f8ff;
-            color: #333;
-            direction: rtl;
-            text-align: right;
-        }
-
-        .icon {
-            margin-left: 8px;
-            font-size: 1.1em;
-            display: inline-block;
-        }
-
-        .blue-icon { color: #2196F3; }
-        .green-icon { color: #4CAF50; }
-
-        /* --- الهيدر (شريط التنقل) --- */
-        header {
-            background-color: #0d1b2a;
-            color: white;
-            padding: 15px 40px;
+            background-color: #f3f4f6;
+            color: #1f2937;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        header .logo {
-            font-size: 1.2em;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        header nav ul {
-            list-style: none;
-            display: flex;
-            gap: 25px;
-        }
-
-        header nav a {
-            color: white;
-            text-decoration: none;
-            font-size: 0.9em;
-            padding-bottom: 5px;
-            border-bottom: 2px solid transparent;
-            transition: all 0.2s;
-        }
-
-        header nav a.active,
-        header nav a:hover {
-            border-bottom: 2px solid #2196F3;
-        }
-
-        /* --- الحاوية الرئيسية (تقسيم العمودين) --- */
-        .main-container {
-            max-width: 1200px;
-            margin: 30px auto;
-            display: flex;
-            gap: 30px;
-            padding: 0 20px;
-            align-items: flex-start;
-        }
-
-        @media (max-width: 900px) {
-            .main-container {
-                flex-direction: column-reverse;
-            }
-        }
-
-        section {
-            background-color: white;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        .patient-info {
-            flex: 1.8;
-            width: 100%;
-        }
-
-        .prediction-result {
-            flex: 1.2;
-            width: 100%;
-        }
-
-        h2 {
-            font-size: 1.25em;
-            margin-bottom: 8px;
-            color: #1e293b;
-            display: flex;
-            align-items: center;
-        }
-
-        p.section-desc {
-            font-size: 0.88em;
-            color: #64748b;
-            margin-bottom: 25px;
-        }
-
-        /* --- نموذج الإدخال --- */
-        .input-group {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-            gap: 15px;
-        }
-
-        .input-group label {
-            font-size: 0.9em;
-            display: flex;
-            align-items: center;
-            color: #334155;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .input-group input {
-            width: 260px;
-            padding: 9px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            background-color: #f8fafc;
-            color: #333;
-            text-align: right;
-            font-size: 0.9em;
-            outline: none;
-            transition: all 0.2s;
-        }
-
-        .input-group input:focus {
-            border-color: #2196F3;
-            background-color: #ffffff;
-            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.15);
-        }
-
-        .submit-btn {
-            background-color: #2196F3;
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
             justify-content: center;
-            width: 100%;
-            margin-top: 25px;
-            font-size: 1em;
-            transition: background-color 0.2s;
-        }
-
-        .submit-btn:hover {
-            background-color: #1976D2;
-        }
-
-        .submit-btn .icon {
-            transform: rotate(180deg);
-            margin-left: 8px;
-        }
-
-        /* --- صندوق النتيجة --- */
-        .result-box {
-            text-align: center;
-            border: 2px solid #4CAF50;
-            border-radius: 8px;
-            padding: 25px 15px;
-            background-color: #f1f8e9;
-            margin-top: 15px;
-            margin-bottom: 25px;
-            transition: all 0.3s ease;
-        }
-
-        .result-box.high-risk {
-            border-color: #ef4444;
-            background-color: #fef2f2;
-        }
-
-        .result-box .big-icon {
-            font-size: 2.5em;
-            margin-bottom: 5px;
-        }
-
-        .result-box h3 {
-            font-size: 1.5em;
-            margin-bottom: 8px;
-            color: #2e7d32;
-        }
-
-        .result-box.high-risk h3 {
-            color: #dc2626;
-        }
-
-        .result-box p {
-            font-size: 0.85em;
-            color: #475569;
-        }
-
-        /* --- النماذج والتفاصيل --- */
-        .model-predictions, .about-result {
-            margin-bottom: 25px;
-        }
-
-        .model-predictions h4, .about-result h4 {
-            font-size: 0.95em;
-            margin-bottom: 12px;
-            display: flex;
             align-items: center;
-            color: #1e293b;
+            min-height: 100vh;
+            padding: 20px;
         }
-
-        /* --- الجدول --- */
-        table {
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
             width: 100%;
-            border-collapse: collapse;
-            font-size: 0.88em;
+            max-width: 750px;
+            padding: 35px;
         }
-
-        table th, table td {
-            padding: 10px 12px;
-            text-align: right;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        table th {
-            background-color: #f8fafc;
-            color: #64748b;
-            font-weight: 600;
-        }
-
-        table td.low-risk {
-            color: #4CAF50;
-            font-weight: bold;
-        }
-
-        table td.high-risk {
-            color: #ef4444;
-            font-weight: bold;
-        }
-
-        .about-result p {
-            font-size: 0.85em;
-            color: #64748b;
-            margin-bottom: 8px;
-            line-height: 1.6;
-        }
-
-        .about-result p.warning {
-            color: #d32f2f;
-            font-weight: 600;
-        }
-
-        /* حالة التحميل والأخطاء */
-        .status-msg {
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 0.85em;
+        h1 {
             text-align: center;
-            margin-bottom: 15px;
-            display: none;
+            color: #1e3a8a;
+            font-size: 26px;
+            margin-bottom: 8px;
         }
-        .status-loading { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-        .status-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .description {
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 650px) {
+            .grid-inputs { grid-template-columns: 1fr; }
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+            font-size: 14px;
+        }
+        input {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            background-color: #f9fafb;
+            transition: all 0.2s;
+        }
+        input:focus {
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .submit-btn {
+            grid-column: span 2;
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        @media (max-width: 650px) {
+            .submit-btn { grid-column: span 1; }
+        }
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+        .output-panel {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            font-size: 16px;
+        }
+        .status-loading {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+        .status-success {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+        .status-error {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="logo">
-            <span class="icon">&#10084;</span>
-            <span>نظام التنبؤ بمخاطر مرض السكري</span>
+<div class="card">
+    <h1>🏡 التنبؤ الذكي بأسعار العقارات</h1>
+    <p class="description">مشروع التدريب الميداني - معالجة البيانات الفورية عبر FastAPI و XGBoost</p>
+    
+    <form id="houseForm" class="grid-inputs">
+        <div class="field-group">
+            <label>متوسط دخل الحي (بالآلاف):</label>
+            <input type="number" id="MedInc" step="0.01" value="3.87" required>
         </div>
-        <nav>
-            <ul>
-                <li><a href="#" class="active">الرئيسية</a></li>
-                <li><a href="#">حول النظام</a></li>
-                <li><a href="#"><span class="icon">&#10068;</span> المساعدة</a></li>
-            </ul>
-        </nav>
-    </header>
+        <div class="field-group">
+            <label>العمر المتوسط للمنازل:</label>
+            <input type="number" id="HouseAge" value="28" required>
+        </div>
+        <div class="field-group">
+            <label>متوسط عدد الغرف الكلي:</label>
+            <input type="number" id="AveRooms" step="0.01" value="5.4" required>
+        </div>
+        <div class="field-group">
+            <label>متوسط غرف النوم:</label>
+            <input type="number" id="AveBedrms" step="0.01" value="1.1" required>
+        </div>
+        <div class="field-group">
+            <label>عدد السكان في المنطقة:</label>
+            <input type="number" id="Population" value="1425" required>
+        </div>
+        <div class="field-group">
+            <label>متوسط أفراد الأسرة للمنزل:</label>
+            <input type="number" id="AveOccup" step="0.01" value="3.0" required>
+        </div>
+        <div class="field-group">
+            <label>خط العرض الجغرافي (Latitude):</label>
+            <input type="number" id="Latitude" step="0.0001" value="35.63" required>
+        </div>
+        <div class="field-group">
+            <label>خط الطول الجغرافي (Longitude):</label>
+            <input type="number" id="Longitude" step="0.0001" value="-119.57" required>
+        </div>
+        
+        <button type="submit" class="submit-btn">طلب تسعير العقار الآن 💰</button>
+    </form>
 
-    <div class="main-container">
+    <div id="outputPanel" class="output-panel"></div>
+</div>
 
-        <!-- قسم بيانات المريض (يمين) -->
-        <section class="patient-info">
-            <h2>
-                <span class="icon blue-icon">&#128100;</span> بيانات المريض
-            </h2>
-            <p class="section-desc">يرجى إدخال تفاصيل المريض في الحقول أدناه:</p>
-            
-            <form id="diabetesForm">
-                <div class="input-group">
-                    <label><span class="icon">&#128102;</span> عدد مرات الحمل</label>
-                    <input type="number" id="Pregnancies" placeholder="  مثال: 2 (للإناث فقط) اذا كنت ذكر اكتب 0" required>
-                </div>
+<script>
+    document.getElementById('houseForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        
+        const output = document.getElementById('outputPanel');
+        output.style.display = 'block';
+        output.className = 'output-panel status-loading';
+        output.innerText = 'جاري إرسال البيانات وحساب التقدير عبر السيرفر...';
 
-                <div class="input-group">
-                    <label><span class="icon blue-icon">&#128167;</span> نسبة الجلوكوز (ملجم/دسي لتر)</label>
-                    <input type="number" id="Glucose" placeholder="مثال: 120 (مستوى السكر في البلازما)"  required>
-                </div>
+        // تجميع البيانات من المدخلات
+        const payload = {
+            MedInc: parseFloat(document.getElementById('MedInc').value),
+            HouseAge: parseFloat(document.getElementById('HouseAge').value),
+            AveRooms: parseFloat(document.getElementById('AveRooms').value),
+            AveBedrms: parseFloat(document.getElementById('AveBedrms').value),
+            Population: parseFloat(document.getElementById('Population').value),
+            AveOccup: parseFloat(document.getElementById('AveOccup').value),
+            Latitude: parseFloat(document.getElementById('Latitude').value),
+            Longitude: parseFloat(document.getElementById('Longitude').value)
+        };
 
-                <div class="input-group">
-                    <label><span class="icon blue-icon">&#9829;</span> ضغط الدم (ملم زئبق)</label>
-                    <input type="number" id="BloodPressure" placeholder="مثال: 70 (الضغط الانبساطي)"  required>
-                </div>
+        try {
+            // الاتصال بنقطة النهاية في FastAPI
+            const response = await fetch('http://127.0.0.1:8000/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
 
-                <div class="input-group">
-                    <label><span class="icon blue-icon">&#128207;</span> سمك الجلد (ملم)</label>
-                    <input type="number" id="SkinThickness" placeholder="مثال: 20 (سمك طية الجلد)"  required>
-                </div>
-
-                <div class="input-group">
-                    <label><span class="icon blue-icon">&#128137;</span> الأنسولين (ميكرو وحدة/مل)</label>
-                    <input type="number" id="Insulin" placeholder="مثال: 80 (مصل الأنسولين بعد ساعتين)"  required>
-                </div>
-
-                <div class="input-group">
-                    <label><span class="icon blue-icon">&#128100;</span> مؤشر كتلة الجسم (كجم/متر²)</label>
-                    <input type="number" step="0.1" id="BMI" placeholder="مثال: 28.5 (الوزن / الطول)"  required>
-                </div>
-
-                <div class="input-group">
-                    <label><span class="icon blue-icon">&#128214;</span> مؤشر تاريخ العائلة المرضي</label>
-                    <input type="number" step="0.01" id="DiabetesPedigreeFunction" placeholder="مثال: 0.35 (عامل وراثة السكري)"  required>
-                </div>
-
-                <div class="input-group">
-                    <label><span class="icon blue-icon">&#128197;</span> العمر (بالسنوات)</label>
-                    <input type="number" id="Age" placeholder="مثال: 35" required>
-                </div>
-
-                <button type="submit" class="submit-btn">
-                    <span class="icon">&#10148;</span> إرسال البيانات
-                </button>
-            </form>
-        </section>
-
-        <!-- قسم نتيجة التنبؤ (يسار) -->
-        <section class="prediction-result">
-            <h2>
-                <span class="icon blue-icon">&#128187;</span> نتيجة التنبؤ
-            </h2>
-
-            <div id="statusMsg" class="status-msg"></div>
-
-            <div id="resultBox" class="result-box">
-                <div id="resultIcon" class="big-icon green-icon">&#10004;</div>
-                <h3 id="resultTitle">مخاطر منخفضة</h3>
-                <p id="resultDesc">من غير المرجح أن يكون المريض مصاباً بمرض السكري.</p>
-                <small id="probText" style="display:block; margin-top:8px; color:#64748b;"></small>
-            </div>
-
-            <div class="model-predictions">
-                <h4>
-                    <span class="icon blue-icon">&#128101;</span> تنبؤات النماذج
-                </h4>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>النموذج الذكي</th>
-                            <th>التنبؤ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Logistic Regression</td>
-                            <td id="lrResult" class="low-risk">مخاطر منخفضة</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="about-result">
-                <h4>
-                    <span class="icon blue-icon">&#128712;</span> حول النتيجة
-                </h4>
-                <p>يعتمد هذا التنبؤ على المعلومات التي قدمتها وعلى نماذج التعلم الآلي المدربة على البيانات الطبية.</p>
-                <p class="warning">يرجى استشارة أخصائي الرعاية الصحية للحصول على تشخيص دقيق.</p>
-            </div>
-        </section>
-
-    </div>
-
-    <script>
-        document.getElementById('diabetesForm').addEventListener('submit', async (event) => {
-            event.preventDefault();
-
-            const statusMsg = document.getElementById('statusMsg');
-            const resultBox = document.getElementById('resultBox');
-            const resultIcon = document.getElementById('resultIcon');
-            const resultTitle = document.getElementById('resultTitle');
-            const resultDesc = document.getElementById('resultDesc');
-            const probText = document.getElementById('probText');
-            const lrResult = document.getElementById('lrResult');
-
-            // إظهار حالة الجاري التحميل
-            statusMsg.style.display = 'block';
-            statusMsg.className = 'status-msg status-loading';
-            statusMsg.innerText = 'جاري تحليل البيانات عبر النموذج...';
-
-            const payload = {
-                features: [
-                    parseFloat(document.getElementById('Pregnancies').value),
-                    parseFloat(document.getElementById('Glucose').value),
-                    parseFloat(document.getElementById('BloodPressure').value),
-                    parseFloat(document.getElementById('SkinThickness').value),
-                    parseFloat(document.getElementById('Insulin').value),
-                    parseFloat(document.getElementById('BMI').value),
-                    parseFloat(document.getElementById('DiabetesPedigreeFunction').value),
-                    parseFloat(document.getElementById('Age').value)
-                ]
-            };
-
-            try {
-                const response = await fetch('http://127.0.0.1:8000/predict', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.detail || 'حدث خطأ في السيرفر');
-                }
-
-                const data = await response.json();
-                statusMsg.style.display = 'none';
-
-                const isHighRisk = data.prediction === 1;
-                const prob = (data.probability * 100).toFixed(1);
-
-                if (isHighRisk) {
-                    resultBox.className = 'result-box high-risk';
-                    resultIcon.innerHTML = '&#9888;'; // أيكونة تحذير
-                    resultIcon.className = 'big-icon';
-                    resultIcon.style.color = '#ef4444';
-                    resultTitle.innerText = 'مخاطر مرتفعة';
-                    resultDesc.innerText = 'من المرجح أن يكون المريض مصاباً بمرض السكري.';
-                    lrResult.innerText = 'مخاطر مرتفعة';
-                    lrResult.className = 'high-risk';
-                } else {
-                    resultBox.className = 'result-box';
-                    resultIcon.innerHTML = '&#10004;';
-                    resultIcon.className = 'big-icon green-icon';
-                    resultTitle.innerText = 'مخاطر منخفضة';
-                    resultDesc.innerText = 'من غير المرجح أن يكون المريض مصاباً بمرض السكري.';
-                    lrResult.innerText = 'مخاطر منخفضة';
-                    lrResult.className = 'low-risk';
-                }
-
-                probText.innerText = `احتمالية الإصابة حسب النموذج: ${prob}%`;
-
-            } catch (err) {
-                statusMsg.style.display = 'block';
-                statusMsg.className = 'status-msg status-error';
-                statusMsg.innerText = 'خطأ: ' + err.message;
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || 'فشل تشغيل الموديل');
             }
-        });
-    </script>
+
+            const data = await response.json();
+            
+            // تنسيق السعر النهائي بشكل عملات مالية كمثال: $250,000.00
+            const formattedPrice = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(data.predicted_price);
+            
+            output.className = 'output-panel status-success';
+            output.innerHTML = `<strong>السعر المقدر المتوقع من النموذج هو:</strong><br><span style="font-size: 24px; font-weight: 700; color: #047857; display:block; margin-top:8px;">${formattedPrice}</span>`;
+
+        } catch (err) {
+            output.className = 'output-panel status-error';
+            output.innerText = 'خطأ: ' + err.message + '. تأكد من تشغيل السيرفر ووجود ملف house_model.pkl في نفس المسار.';
+        }
+    });
+</script>
 </body>
 </html>
